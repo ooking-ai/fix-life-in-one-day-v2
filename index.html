@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>一天，重塑你的人生 · How to Fix Your Entire Life in 1 Day</title>
-<meta name="description" content="以纸质书般的静谧排版，逐章阅读 Dan Koe《一天，重塑你的人生》中英对照全文。">
+<title>双语阅读</title>
+<meta name="description" content="逐章阅读中英对照全文和学习笔记。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1186,7 +1186,7 @@ dialog::backdrop {
         <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         <span>目录</span>
       </button>
-      <button class="running-head" id="runningHead" type="button" title="返回扉页">一天，重塑你的人生</button>
+      <button class="running-head" id="runningHead" type="button" title="返回扉页">双语阅读</button>
     </div>
 
     <div class="bar-right">
@@ -1271,6 +1271,8 @@ dialog::backdrop {
 
   const state = {
     meta: null,
+    directory: 'data/fix-life-in-one-day',
+    info: {},
     pages: [],       // [{ id: 'cover' }, ...sections]
     sectionMap: new Map(),
     studyMap: new Map(),
@@ -1286,12 +1288,17 @@ dialog::backdrop {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
   }[c]));
 
+  function storageKey(key) {
+    const scoped = key === 'lastChapter' || key.startsWith('scroll-');
+    return STORAGE_PREFIX + (scoped && state.directory !== 'data/fix-life-in-one-day' ? state.directory + ':' : '') + key;
+  }
+
   function save(key, val) {
-    try { localStorage.setItem(STORAGE_PREFIX + key, String(val)); } catch {}
+    try { localStorage.setItem(storageKey(key), String(val)); } catch {}
   }
 
   function load(key) {
-    try { return localStorage.getItem(STORAGE_PREFIX + key); } catch { return null; }
+    try { return localStorage.getItem(storageKey(key)); } catch { return null; }
   }
 
   function speakWord(word) {
@@ -1349,7 +1356,7 @@ dialog::backdrop {
   /* ===== 章节序号格式化 ===== */
   function shortNumLabel(id, index) {
     if (id === 'intro') return '引言';
-    const num = String(index).padStart(2, '0');
+    const num = String(state.sectionMap.get(id)?.num ?? (state.pages[1]?.id === 'intro' ? index : index + 1)).padStart(2, '0');
     return num;
   }
 
@@ -1397,24 +1404,24 @@ dialog::backdrop {
       </li>`;
     }).join('');
 
-    const sourceUrl = state.meta?.source?.url || 'https://x.com/thedankoe/status/2010751592346030461';
-    const sourceDate = state.meta?.source?.date || '2026-01-13';
+    const sourceUrl = state.meta?.source?.url || '';
+    const sourceDate = state.meta?.source?.date || '';
 
     return `<div class="title-page">
       <header class="tp-header">
-        <div class="tp-author">Dan Koe · ${esc(sourceDate)}</div>
+        <div class="tp-author">${esc([state.meta?.source?.author, sourceDate].filter(Boolean).join(' · '))}</div>
         <h1 class="tp-title">
-          <span class="zh">一天，重塑你的人生</span>
-          <span class="en" lang="en">How to Fix Your Entire Life in 1 Day</span>
+          <span class="zh">${esc(state.info.title_zh)}</span>
+          <span class="en" lang="en">${esc(state.info.title_en)}</span>
         </h1>
         <div class="tp-ornament" aria-hidden="true">❖</div>
         <p class="tp-epigraph">
-          <span class="zh">先成为那个人，行动会自然跟上。静下心来，像读一本书那样逐章阅读。</span>
-          <span class="en" lang="en">Become the person first, and the actions will follow naturally.</span>
+          <span class="zh">${esc(state.info.description_zh)}</span>
+          <span class="en" lang="en">${esc(state.info.description_en)}</span>
         </p>
         <div class="tp-actions">
           <button class="book-cta" type="button" data-goto="${esc(primaryTarget)}" ${resumable ? 'data-restore="1"' : ''}>${primaryLabel} →</button>
-          ${resumable ? `<button class="tp-sub-action" type="button" data-goto="${esc(firstSection)}">从引言重新读起</button>` : ''}
+          ${resumable ? `<button class="tp-sub-action" type="button" data-goto="${esc(firstSection)}">从头读起</button>` : ''}
         </div>
       </header>
 
@@ -1424,7 +1431,8 @@ dialog::backdrop {
       </section>
 
       <footer class="tp-colophon">
-        原作 Dan Koe · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">查看 X 原文</a><br>
+        ${esc(state.meta?.source?.author || '')}
+        ${/^https?:\/\//i.test(sourceUrl) ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">查看原文</a><br>` : ''}
         本译文，仅供静心阅读与学习。
       </footer>
     </div>`;
@@ -1465,7 +1473,7 @@ dialog::backdrop {
         </button>`
       : `<button class="pager-card next" type="button" data-goto="cover">
           <span class="pager-dir"><span class="zh">全书完 · 返回扉页 ↺</span><span class="en nav-en-only" lang="en">End of Book · Title Page ↺</span></span>
-          <span class="pager-name"><span class="zh">一天，重塑你的人生</span><span class="en nav-en-only" lang="en">How to Fix Your Entire Life in 1 Day</span></span>
+          <span class="pager-name"><span class="zh">${esc(state.info.title_zh)}</span><span class="en nav-en-only" lang="en">${esc(state.info.title_en)}</span></span>
         </button>`;
 
     return `<article class="chapter-page">
@@ -1705,13 +1713,13 @@ dialog::backdrop {
     const topCompanionBtn = document.getElementById('topCompanionBtn');
 
     if (pageId === 'cover') {
-      runningHead.textContent = state.lang === 'en' ? 'How to Fix Your Entire Life in 1 Day' : '一天，重塑你的人生';
+      runningHead.textContent = state.lang === 'en' ? state.info.title_en : state.info.title_zh;
       topCompanionBtn.hidden = true;
     } else {
       const sec = state.sectionMap.get(pageId);
       runningHead.textContent = state.lang === 'en'
-        ? (sec?.title_en || 'How to Fix Your Entire Life in 1 Day')
-        : (sec?.title_zh || '一天，重塑你的人生');
+        ? (sec?.title_en || state.info.title_en)
+        : (sec?.title_zh || state.info.title_zh);
       const info = getCompanionInfo(pageId);
       topCompanionBtn.hidden = !info.hasAny;
       save('lastChapter', pageId);
@@ -1867,11 +1875,13 @@ dialog::backdrop {
         applyPreferences();
         if (state.pages.length) {
           renderDrawerToc();
-          if (state.currentId !== 'cover') {
+          if (state.currentId === 'cover') {
+            document.getElementById('runningHead').textContent = state.lang === 'en' ? state.info.title_en : state.info.title_zh;
+          } else {
             const sec = state.sectionMap.get(state.currentId);
             document.getElementById('runningHead').textContent = state.lang === 'en'
-              ? (sec?.title_en || 'How to Fix Your Entire Life in 1 Day')
-              : (sec?.title_zh || '一天，重塑你的人生');
+              ? (sec?.title_en || state.info.title_en)
+              : (sec?.title_zh || state.info.title_zh);
           }
         }
       });
@@ -1952,22 +1962,64 @@ dialog::backdrop {
     return res.json();
   }
 
+  function directoryFromURL() {
+    const requested = new URL(location.href).searchParams.get('dataset');
+    const directoryName = requested ?? 'fix-life-in-one-day';
+    if (!/^[\p{L}\p{N}_ -]+$/u.test(directoryName) || !directoryName.trim())
+      throw new Error('dataset 参数应为数据目录名，不能包含路径');
+    return 'data/' + directoryName;
+  }
+
+  function bookFile(path) {
+    if (typeof path !== 'string' || !/^(?:[\w-]+\/)*[\w-]+\.json$/.test(path))
+      throw new Error('无效的数据文件路径：' + path);
+    // 兼容旧数据中从默认 data 目录开始的章节路径。
+    const relativePath = path.startsWith('data/') ? path.slice(5) : path;
+    return fetchJSON((state.directory + '/' + relativePath).split('/').map(encodeURIComponent).join('/'));
+  }
+
   async function init() {
     loadSavedPreferences();
     bindEvents();
 
     try {
-      const [meta, ftIndex] = await Promise.all([
-        fetchJSON('data/meta.json'),
-        fetchJSON('data/fulltext/index.json')
+      state.directory = directoryFromURL();
+      const [info, meta, ftIndex] = await Promise.all([
+        bookFile('info.json'), bookFile('meta.json'), bookFile('fulltext/index.json')
       ]);
+      if (!info || ['title_zh', 'title_en', 'description_zh', 'description_en'].some(
+        key => typeof info[key] !== 'string' || !info[key].trim()
+      )) throw new Error('info.json 需要中英文标题和简介');
+      if (!meta || (meta.chapters_index !== undefined && !Array.isArray(meta.chapters_index)))
+        throw new Error('meta.json 的 chapters_index 必须是数组');
+      state.info = info;
       state.meta = meta;
+      document.title = info.title_zh;
+      document.querySelector('meta[name="description"]').content = info.description_zh;
+      if (!Array.isArray(ftIndex?.files) || !ftIndex.files.length) throw new Error('fulltext/index.json 缺少正文章节');
 
       const [sections, studies] = await Promise.all([
-        Promise.all(ftIndex.files.map(item => fetchJSON('data/fulltext/' + item.file))),
-        Promise.all((meta.chapters_index || []).map(item => fetchJSON(item.file)))
+        Promise.all(ftIndex.files.map(item => bookFile('fulltext/' + item.file))),
+        Promise.all((meta.chapters_index || []).map(item => bookFile(item.file)))
       ]);
 
+      const ids = new Set();
+      sections.forEach((sec, index) => {
+        if (!sec || typeof sec.id !== 'string' || !/^[\w-]+$/.test(sec.id) ||
+            sec.id === 'cover' || ids.has(sec.id) || sec.id !== ftIndex.files[index].id ||
+            typeof sec.title_zh !== 'string' || typeof sec.title_en !== 'string' ||
+            !Array.isArray(sec.sentences) || !sec.sentences.length ||
+            sec.sentences.some(sentence => !sentence || typeof sentence.en !== 'string' || typeof sentence.zh !== 'string'))
+          throw new Error('正文章节格式或 ID 无效：' + ftIndex.files[index].file);
+        ids.add(sec.id);
+      });
+      const studyIds = new Set();
+      studies.forEach((study, index) => {
+        if (!study || !ids.has(study.id) || studyIds.has(study.id) ||
+            study.id !== meta.chapters_index[index].id)
+          throw new Error('学习笔记 ID 与正文不匹配或重复');
+        studyIds.add(study.id);
+      });
       sections.forEach(sec => state.sectionMap.set(sec.id, sec));
       studies.forEach(ch => state.studyMap.set(ch.id, ch));
 

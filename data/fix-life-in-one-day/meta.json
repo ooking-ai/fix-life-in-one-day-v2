@@ -16,31 +16,31 @@
  },
  "chapters_index": [
   {
-   "file": "data/chapters/ch01.json",
+   "file": "chapters/ch01.json",
    "id": "ch01"
   },
   {
-   "file": "data/chapters/ch02.json",
+   "file": "chapters/ch02.json",
    "id": "ch02"
   },
   {
-   "file": "data/chapters/ch03.json",
+   "file": "chapters/ch03.json",
    "id": "ch03"
   },
   {
-   "file": "data/chapters/ch04.json",
+   "file": "chapters/ch04.json",
    "id": "ch04"
   },
   {
-   "file": "data/chapters/ch05.json",
+   "file": "chapters/ch05.json",
    "id": "ch05"
   },
   {
-   "file": "data/chapters/ch06.json",
+   "file": "chapters/ch06.json",
    "id": "ch06"
   },
   {
-   "file": "data/chapters/ch07.json",
+   "file": "chapters/ch07.json",
    "id": "ch07"
   }
  ],

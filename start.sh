@@ -22,9 +22,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const route = req.url.split('?')[0];
+  let route;
+  try {
+    route = decodeURIComponent(req.url.split('?')[0]);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
   const isPage = route === '/' || route === '/index.html';
-  if (!isPage && !/^\/data\/(?:[\w-]+\/)*[\w-]+\.json$/.test(route)) {
+  if (!isPage && !/^\/data\/(?:[\p{L}\p{N}_ -]+\/)*[\w-]+\.json$/u.test(route)) {
     res.writeHead(404).end();
     return;
   }
