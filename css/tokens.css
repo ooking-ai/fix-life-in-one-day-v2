@@ -1,0 +1,118 @@
+/* 设计令牌：颜色主题、字体栈、字号缩放、自适应版心与行距 */
+:root {
+  color-scheme: light;
+
+  --bg: #FAF7F0;
+  --surface: #F2EDE2;
+  --surface-elevated: #FFFDF9;
+  --ink: #22201D;
+  --ink-secondary: #4D473F;
+  --muted: #6E675C;
+  --hairline: rgba(34, 32, 29, 0.11);
+  --hairline-strong: rgba(34, 32, 29, 0.22);
+  --accent: #8C3B2B;
+  --accent-soft: rgba(140, 59, 43, 0.09);
+  --selection-bg: rgba(140, 59, 43, 0.18);
+  --vocab-underline: rgba(140, 59, 43, 0.42);
+  --backdrop: rgba(24, 22, 19, 0.42);
+  --shadow-float: 0 16px 42px rgba(28, 24, 18, 0.14);
+  --scrollbar-thumb: rgba(90, 84, 75, 0.38);
+  --scrollbar-track: transparent;
+  --paper-noise-opacity: 0.02;
+
+  /* 字体栈：中文混排时西文与数字优先使用英文正文体，保持视觉统一 */
+  --serif-en: "Newsreader", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --serif-zh: "Newsreader", "Iowan Old Style", Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --sans-en: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --sans-zh: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
+  --font-en: var(--serif-en);
+  --font-zh: var(--serif-zh);
+  --book-serif: var(--font-en), var(--font-zh);
+  --ui-sans: var(--sans-zh);
+
+  /* 字号、版心与行距令牌 */
+  --font-scale: 1;
+  --measure-base: 40rem;
+  --measure: min(calc(var(--measure-base) * (0.45 + 0.55 * var(--font-scale))), calc(100vw - 1.5rem));
+  --measure-side: min(calc(68rem * (0.5 + 0.5 * var(--font-scale))), calc(100vw - 3rem));
+  --leading-en: 1.74;
+  --leading-zh: 1.92;
+  --passage-gap: 1.45em;
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* 羊皮纸主题 */
+:root[data-theme="sepia"],
+body[data-theme="sepia"] {
+  color-scheme: light;
+  --bg: #F1E7D0;
+  --surface: #E6D9BE;
+  --surface-elevated: #F7EFE0;
+  --ink: #342A1E;
+  --ink-secondary: #534636;
+  --muted: #6C5D49;
+  --hairline: rgba(54, 44, 32, 0.13);
+  --hairline-strong: rgba(54, 44, 32, 0.24);
+  --accent: #853621;
+  --accent-soft: rgba(133, 54, 33, 0.11);
+  --selection-bg: rgba(133, 54, 33, 0.2);
+  --vocab-underline: rgba(133, 54, 33, 0.45);
+  --backdrop: rgba(32, 25, 16, 0.46);
+  --shadow-float: 0 16px 42px rgba(36, 28, 16, 0.18);
+  --scrollbar-thumb: rgba(94, 80, 62, 0.42);
+  --paper-noise-opacity: 0.024;
+}
+
+/* 夜读深色主题（全等级对比度均满足 WCAG AA >= 4.5:1） */
+:root[data-theme="dark"],
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161514;
+  --surface: #201E1C;
+  --surface-elevated: #272421;
+  --ink: #E2DDD3;
+  --ink-secondary: #B4ADA0;
+  --muted: #928B7E;
+  --hairline: rgba(226, 221, 211, 0.12);
+  --hairline-strong: rgba(226, 221, 211, 0.24);
+  --accent: #D68A72;
+  --accent-soft: rgba(214, 138, 114, 0.16);
+  --selection-bg: rgba(214, 138, 114, 0.28);
+  --vocab-underline: rgba(214, 138, 114, 0.5);
+  --backdrop: rgba(0, 0, 0, 0.68);
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.58);
+  --scrollbar-thumb: rgba(180, 173, 160, 0.36);
+  --paper-noise-opacity: 0.006;
+}
+
+/* 字体风格：现代黑体 */
+body[data-font="sans"] {
+  --font-en: var(--sans-en);
+  --font-zh: var(--sans-zh);
+  --book-serif: var(--sans-zh);
+}
+
+/* 版心宽度档位（与字号联动缩放，稳定单行字数） */
+body[data-width="narrow"]   { --measure-base: 34rem; }
+body[data-width="standard"] { --measure-base: 40rem; }
+body[data-width="wide"]     { --measure-base: 48rem; }
+
+/* 行距疏密档位 */
+body[data-leading="compact"] {
+  --leading-en: 1.62;
+  --leading-zh: 1.76;
+  --passage-gap: 1.15em;
+}
+body[data-leading="normal"] {
+  --leading-en: 1.74;
+  --leading-zh: 1.92;
+  --passage-gap: 1.45em;
+}
+body[data-leading="relaxed"] {
+  --leading-en: 1.9;
+  --leading-zh: 2.1;
+  --passage-gap: 1.85em;
+}

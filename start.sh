@@ -29,18 +29,32 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(400).end();
     return;
   }
-  const isPage = route === '/' || route === '/index.html';
-  if (!isPage && !/^\/data\/(?:[\p{L}\p{N}_ -]+\/)*[\w-]+\.json$/u.test(route)) {
+  // 仅允许访问首页、独立样式/脚本与 data 目录下的 JSON 文件
+  let filePath = null;
+  let contentType = null;
+  if (route === '/' || route === '/index.html') {
+    filePath = 'index.html';
+    contentType = 'text/html';
+  } else if (/^\/css\/[\w-]+\.css$/.test(route)) {
+    filePath = route.slice(1);
+    contentType = 'text/css';
+  } else if (/^\/js\/[\w-]+\.js$/.test(route)) {
+    filePath = route.slice(1);
+    contentType = 'text/javascript';
+  } else if (/^\/data\/(?:[\p{L}\p{N}_ -]+\/)*[\w-]+\.json$/u.test(route)) {
+    filePath = route.slice(1);
+    contentType = 'application/json';
+  } else {
     res.writeHead(404).end();
     return;
   }
 
   try {
-    const body = await readFile(isPage ? 'index.html' : route.slice(1));
+    const body = await readFile(filePath);
     res.writeHead(200, {
-      'Content-Type': (isPage ? 'text/html' : 'application/json') + '; charset=utf-8',
+      'Content-Type': contentType + '; charset=utf-8',
       'Content-Length': body.length,
-      'Cache-Control': 'no-cache',
+      'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff'
     });
     res.end(req.method === 'HEAD' ? undefined : body);

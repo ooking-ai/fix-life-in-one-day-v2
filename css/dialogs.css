@@ -1,0 +1,466 @@
+/* ===== 原生 Dialog 通用样式（目录抽屉 & 伴读手册） ===== */
+dialog {
+  padding: 0;
+  border: none;
+  background: var(--surface-elevated);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* 左侧目录抽屉 */
+.toc-dialog {
+  margin: 0;
+  width: min(21rem, 86vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-right: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-float);
+}
+.dialog-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--ui-sans);
+}
+.dialog-head-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.close-btn:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.toc-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.65rem 0.8rem 2rem;
+}
+.drawer-link {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.72rem 0.65rem;
+  border-radius: 6px;
+  text-align: start;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.drawer-link:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.drawer-link[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.drawer-num {
+  font-family: var(--serif-en);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--muted);
+  min-inline-size: 2rem;
+  flex: none;
+}
+.drawer-link[aria-current="page"] .drawer-num {
+  color: var(--accent);
+}
+
+/* ===== 伴读对话框（生词表 + 学习笔记） ===== */
+.companion-dialog {
+  width: min(42rem, calc(100vw - 1.5rem));
+  max-height: min(82dvh, 48rem);
+  margin: auto;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.companion-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 600px) {
+  .companion-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 88dvh;
+    margin: auto 0 0 0;
+    border-radius: 14px 14px 0 0;
+    border-bottom: none;
+  }
+}
+
+.companion-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.companion-tabs {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0 1.3rem;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--ui-sans);
+  background: var(--surface);
+}
+.companion-tab {
+  position: relative;
+  min-block-size: 2.65rem;
+  padding: 0.55rem 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.16s ease;
+}
+.companion-tab:hover {
+  color: var(--ink);
+}
+.companion-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.companion-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* 伴读正文跟随 Aa 字号按比例缩放 */
+.companion-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.35rem 1.4rem 2rem;
+  font-size: calc(0.98rem * clamp(0.92, var(--font-scale), 1.3));
+  line-height: 1.78;
+}
+
+.companion-empty {
+  color: var(--muted);
+}
+
+/* 伴读对话框内的生词样式 */
+.vocab-group-title {
+  font-family: var(--ui-sans);
+  font-size: 0.76em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 1.4em 0 0.75em;
+}
+.vocab-group-title:first-child {
+  margin-top: 0;
+}
+
+.vocab-entries {
+  display: grid;
+  gap: 0.65rem;
+}
+.vocab-entry {
+  padding: 0.85em 1em;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.vocab-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.vocab-word {
+  font-family: var(--font-en);
+  font-size: 1.12em;
+  font-weight: 600;
+  color: var(--ink);
+}
+.vocab-meta {
+  font-family: var(--ui-sans);
+  font-size: 0.82em;
+  color: var(--muted);
+  margin-left: 0.4rem;
+  font-weight: 400;
+}
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--ui-sans);
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.speak-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.vocab-def {
+  margin-top: 0.32em;
+  color: var(--ink);
+  font-size: 0.96em;
+}
+.vocab-ex {
+  margin-top: 0.48em;
+  padding-top: 0.48em;
+  border-top: 1px dashed var(--hairline);
+  font-size: 0.9em;
+  color: var(--ink-secondary);
+}
+.vocab-ex .en-ex {
+  font-family: var(--font-en);
+  font-style: italic;
+}
+
+/* 伴读对话框内的学习笔记样式 */
+.note-core {
+  padding: 0.95em 1.1em;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1.4em;
+}
+.note-core-label {
+  font-family: var(--ui-sans);
+  font-size: 0.76em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 0.3em;
+}
+.note-core p {
+  margin: 0;
+}
+.note-core .en-line {
+  font-family: var(--font-en);
+  font-size: 1.05em;
+  color: var(--ink);
+}
+.note-core .zh-line {
+  margin-top: 0.25em;
+  font-size: 0.96em;
+  color: var(--ink-secondary);
+}
+
+.study-para {
+  margin: 0 0 1.15em;
+}
+.study-para p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.study-para .en-line {
+  font-family: var(--font-en);
+  color: var(--ink);
+}
+.study-para .zh-line {
+  margin-top: 0.24em;
+  font-size: 0.95em;
+  color: var(--ink-secondary);
+}
+
+.study-box {
+  margin: 1.35em 0;
+  padding: 1em 1.1em;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.study-box h4 {
+  margin: 0 0 0.65em;
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--ink);
+}
+.study-box-lead {
+  margin: 0 0 0.6em;
+  font-size: 0.92em;
+  color: var(--ink-secondary);
+}
+.study-box-lead--tight {
+  margin-bottom: 0;
+}
+.study-steps {
+  display: grid;
+  gap: 0.45rem;
+}
+.study-step {
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.92em;
+}
+.study-step-divider {
+  text-align: center;
+  color: var(--muted);
+}
+.study-step-sub {
+  color: var(--muted);
+  font-size: 0.86em;
+  margin-top: 0.15em;
+}
+.study-step-en {
+  font-family: var(--font-en);
+  margin-top: 0.2em;
+}
+.study-step-zh {
+  color: var(--ink-secondary);
+  font-size: 0.88em;
+}
+.study-caption {
+  margin-top: 0.65em;
+  font-family: var(--ui-sans);
+  font-size: 0.82em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.study-list {
+  margin: 0.5em 0 0.85em;
+  padding-left: 1.25em;
+  font-size: 0.94em;
+}
+.study-list li + li {
+  margin-top: 0.32em;
+}
+.study-inline-en {
+  color: var(--muted);
+  font-family: var(--font-en);
+}
+
+.study-tip-en {
+  font-family: var(--font-en);
+}
+.study-tip-zh {
+  color: var(--ink-secondary);
+  font-size: 0.92em;
+  margin-top: 0.25em;
+}
+
+.alarm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+.alarm-item {
+  padding: 0.65em 0.75em;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.88em;
+}
+.alarm-time {
+  font-family: var(--ui-sans);
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.alarm-en {
+  font-family: var(--font-en);
+  margin-top: 0.2em;
+}
+.alarm-zh {
+  color: var(--ink-secondary);
+}
+
+/* ===== 正文生词原位直查浮卡 ===== */
+.vocab-popover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 85;
+  width: min(21rem, calc(100vw - 1.5rem));
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--ui-sans);
+  font-size: calc(0.9rem * clamp(0.94, var(--font-scale), 1.18));
+  line-height: 1.6;
+  animation: pageFade 0.14s ease-out;
+}
+.vocab-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.vocab-popover-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.vocab-popover-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+}
+.vocab-popover-close {
+  width: 1.65rem;
+  height: 1.65rem;
+  font-size: 1.1rem;
+}
+.vocab-popover-def {
+  margin-top: 0.4rem;
+  font-family: var(--font-zh);
+  color: var(--ink);
+  font-size: 0.96em;
+}
+.vocab-popover-ex {
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--hairline);
+  font-size: 0.88em;
+  color: var(--ink-secondary);
+}
+.vocab-popover-ex .en-ex {
+  font-family: var(--font-en);
+  font-style: italic;
+}
