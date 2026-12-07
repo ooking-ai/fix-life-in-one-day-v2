@@ -2,16 +2,19 @@
 
 export const STORAGE_PREFIX = 'fixlife-book-';
 export const DEFAULT_DIRECTORY = 'data/fix-life-in-one-day';
-export const SCALE_STEPS = [0.88, 0.94, 1, 1.08, 1.16, 1.25, 1.35, 1.45];
+
+// 字号缩放与内容宽度的滑块边界范围
+export const FONT_SCALE_RANGE = { min: 85, max: 200, step: 5, defaultVal: 100 };
+export const CONTENT_WIDTH_RANGE = { min: 480, max: 1440, step: 20, defaultVal: 680 };
 
 export const DEFAULT_PREFS = {
   font: 'serif',
-  width: 'standard',
+  contentWidth: CONTENT_WIDTH_RANGE.defaultVal,
   leading: 'normal',
   layout: 'stack',
   focusZh: 'normal',
   vocabMarks: 'on',
-  scaleIdx: 2
+  fontScale: FONT_SCALE_RANGE.defaultVal
 };
 
 export const state = {
@@ -25,12 +28,12 @@ export const state = {
   lang: 'both',
   theme: 'paper',
   font: DEFAULT_PREFS.font,
-  width: DEFAULT_PREFS.width,
+  contentWidth: DEFAULT_PREFS.contentWidth,
   leading: DEFAULT_PREFS.leading,
   layout: DEFAULT_PREFS.layout,
   focusZh: DEFAULT_PREFS.focusZh,
   vocabMarks: DEFAULT_PREFS.vocabMarks,
-  scaleIdx: DEFAULT_PREFS.scaleIdx,
+  fontScale: DEFAULT_PREFS.fontScale,
   activeTab: 'vocab'
 };
 

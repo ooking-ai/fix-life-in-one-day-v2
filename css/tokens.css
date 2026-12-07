@@ -31,11 +31,11 @@
   --book-serif: var(--font-en), var(--font-zh);
   --ui-sans: var(--sans-zh);
 
-  /* 字号、版心与行距令牌 */
+  /* 字号、内容宽度与行距令牌 */
   --font-scale: 1;
-  --measure-base: 40rem;
-  --measure: min(calc(var(--measure-base) * (0.45 + 0.55 * var(--font-scale))), calc(100vw - 1.5rem));
-  --measure-side: min(calc(68rem * (0.5 + 0.5 * var(--font-scale))), calc(100vw - 3rem));
+  --content-width: 680px;
+  --measure: min(var(--content-width), calc(100vw - clamp(1.5rem, 4vw, 4rem)));
+  --measure-side: min(max(var(--content-width), 60rem), calc(100vw - clamp(2rem, 4vw, 4rem)));
   --leading-en: 1.74;
   --leading-zh: 1.92;
   --passage-gap: 1.45em;
@@ -94,11 +94,6 @@ body[data-font="sans"] {
   --font-zh: var(--sans-zh);
   --book-serif: var(--sans-zh);
 }
-
-/* 版心宽度档位（与字号联动缩放，稳定单行字数） */
-body[data-width="narrow"]   { --measure-base: 34rem; }
-body[data-width="standard"] { --measure-base: 40rem; }
-body[data-width="wide"]     { --measure-base: 48rem; }
 
 /* 行距疏密档位 */
 body[data-leading="compact"] {

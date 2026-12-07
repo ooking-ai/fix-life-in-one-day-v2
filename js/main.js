@@ -1,6 +1,7 @@
 // 应用入口：外观偏好管理、锚点保位、生词浮卡、页面导航与交互事件绑定
 import {
-  SCALE_STEPS,
+  FONT_SCALE_RANGE,
+  CONTENT_WIDTH_RANGE,
   DEFAULT_PREFS,
   state,
   esc,
@@ -60,6 +61,21 @@ function withScrollAnchor(mutateFn) {
   updateReadingWire();
 }
 
+// 将数值限制在指定滑块范围并对齐步进
+function clampRange(val, range) {
+  const clamped = Math.min(range.max, Math.max(range.min, val));
+  return Math.round(clamped / range.step) * range.step;
+}
+
+// 同步滑块当前值、进度轨道百分比与无障碍播报文案
+function syncSliderUI(sliderEl, val, range, unit) {
+  if (!sliderEl) return;
+  const pct = ((val - range.min) / (range.max - range.min)) * 100;
+  sliderEl.value = String(val);
+  sliderEl.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+  sliderEl.setAttribute('aria-valuetext', `${val}${unit}`);
+}
+
 // 同步外观与排版偏好到 DOM
 function applyPreferences() {
   document.body.classList.remove('lang-both', 'lang-zh', 'lang-en');
@@ -78,11 +94,6 @@ function applyPreferences() {
   document.body.dataset.font = state.font;
   document.querySelectorAll('[data-font-opt]').forEach(btn => {
     btn.setAttribute('aria-checked', String(btn.dataset.fontOpt === state.font));
-  });
-
-  document.body.dataset.width = state.width;
-  document.querySelectorAll('[data-width-opt]').forEach(btn => {
-    btn.setAttribute('aria-checked', String(btn.dataset.widthOpt === state.width));
   });
 
   document.body.dataset.leading = state.leading;
@@ -109,11 +120,18 @@ function applyPreferences() {
     closeVocabPopover();
   }
 
-  const scale = SCALE_STEPS[state.scaleIdx] ?? 1;
-  document.documentElement.style.setProperty('--font-scale', String(scale));
-  document.getElementById('fontVal').textContent = Math.round(scale * 100) + '%';
-  document.getElementById('fontDown').disabled = state.scaleIdx <= 0;
-  document.getElementById('fontUp').disabled = state.scaleIdx >= SCALE_STEPS.length - 1;
+  // 字号与内容宽度滑块同步
+  const fontScale = clampRange(state.fontScale, FONT_SCALE_RANGE);
+  state.fontScale = fontScale;
+  document.documentElement.style.setProperty('--font-scale', String(fontScale / 100));
+  document.getElementById('fontVal').textContent = `${fontScale}%`;
+  syncSliderUI(document.getElementById('fontSlider'), fontScale, FONT_SCALE_RANGE, '%');
+
+  const contentWidth = clampRange(state.contentWidth, CONTENT_WIDTH_RANGE);
+  state.contentWidth = contentWidth;
+  document.documentElement.style.setProperty('--content-width', `${contentWidth}px`);
+  document.getElementById('widthVal').textContent = `${contentWidth}px`;
+  syncSliderUI(document.getElementById('widthSlider'), contentWidth, CONTENT_WIDTH_RANGE, '像素');
 }
 
 // 读取本地保存的阅读偏好（未手动设置主题时跟随系统明暗）
@@ -131,8 +149,20 @@ function loadSavedPreferences() {
   const savedFont = load('font');
   if (['serif', 'sans'].includes(savedFont)) state.font = savedFont;
 
-  const savedWidth = load('width');
-  if (['narrow', 'standard', 'wide'].includes(savedWidth)) state.width = savedWidth;
+  const rawWidth = load('contentWidth');
+  if (rawWidth !== null && rawWidth !== '') {
+    const parsedWidth = Number(rawWidth);
+    if (Number.isFinite(parsedWidth)) {
+      state.contentWidth = clampRange(parsedWidth, CONTENT_WIDTH_RANGE);
+    }
+  } else {
+    // 兼容旧版离散版心档位
+    const legacyWidthMap = { narrow: 540, standard: 680, wide: 860 };
+    const legacyWidth = load('width');
+    if (legacyWidth && legacyWidthMap[legacyWidth]) {
+      state.contentWidth = legacyWidthMap[legacyWidth];
+    }
+  }
 
   const savedLeading = load('leading');
   if (['compact', 'normal', 'relaxed'].includes(savedLeading)) state.leading = savedLeading;
@@ -146,11 +176,11 @@ function loadSavedPreferences() {
   const savedVocab = load('vocabMarks');
   if (['on', 'off'].includes(savedVocab)) state.vocabMarks = savedVocab;
 
-  const rawScale = load('scaleIdx');
+  const rawScale = load('fontScale');
   if (rawScale !== null && rawScale !== '') {
-    const savedScale = Number(rawScale);
-    if (Number.isInteger(savedScale) && savedScale >= 0 && savedScale < SCALE_STEPS.length) {
-      state.scaleIdx = savedScale;
+    const parsedScale = Number(rawScale);
+    if (Number.isFinite(parsedScale)) {
+      state.fontScale = clampRange(parsedScale, FONT_SCALE_RANGE);
     }
   }
   applyPreferences();
@@ -518,15 +548,28 @@ function bindEvents() {
     });
   });
 
-  // 版心宽度切换（带锚点保位）
-  document.querySelectorAll('[data-width-opt]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      withScrollAnchor(() => {
-        state.width = btn.dataset.widthOpt;
-        save('width', state.width);
-        applyPreferences();
-      });
+  // 字号滑块调节（拖动实时生效并锚定视口，松手持久化）
+  const fontSlider = document.getElementById('fontSlider');
+  fontSlider.addEventListener('input', () => {
+    withScrollAnchor(() => {
+      state.fontScale = clampRange(Number(fontSlider.value), FONT_SCALE_RANGE);
+      applyPreferences();
     });
+  });
+  fontSlider.addEventListener('change', () => {
+    save('fontScale', state.fontScale);
+  });
+
+  // 内容宽度滑块调节（拖动实时生效并锚定视口，松手持久化）
+  const widthSlider = document.getElementById('widthSlider');
+  widthSlider.addEventListener('input', () => {
+    withScrollAnchor(() => {
+      state.contentWidth = clampRange(Number(widthSlider.value), CONTENT_WIDTH_RANGE);
+      applyPreferences();
+    });
+  });
+  widthSlider.addEventListener('change', () => {
+    save('contentWidth', state.contentWidth);
   });
 
   // 行距疏密切换（带锚点保位）
@@ -569,33 +612,12 @@ function bindEvents() {
     });
   });
 
-  // 字号调节（带锚点保位）
-  document.getElementById('fontDown').addEventListener('click', () => {
-    if (state.scaleIdx > 0) {
-      withScrollAnchor(() => {
-        state.scaleIdx--;
-        save('scaleIdx', state.scaleIdx);
-        applyPreferences();
-      });
-    }
-  });
-
-  document.getElementById('fontUp').addEventListener('click', () => {
-    if (state.scaleIdx < SCALE_STEPS.length - 1) {
-      withScrollAnchor(() => {
-        state.scaleIdx++;
-        save('scaleIdx', state.scaleIdx);
-        applyPreferences();
-      });
-    }
-  });
-
   // 一键恢复默认排版
   document.getElementById('resetPrefsBtn').addEventListener('click', () => {
     withScrollAnchor(() => {
       Object.assign(state, DEFAULT_PREFS);
       state.theme = systemPreferredTheme();
-      ['theme', 'font', 'width', 'leading', 'layout', 'focusZh', 'vocabMarks', 'scaleIdx'].forEach(removeSaved);
+      ['theme', 'font', 'width', 'contentWidth', 'leading', 'layout', 'focusZh', 'vocabMarks', 'scaleIdx', 'fontScale'].forEach(removeSaved);
       applyPreferences();
     });
   });
